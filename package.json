@@ -1,5 +1,5 @@
 {
-  "name": "@andresarreguy/pi-design",
+  "name": "pi-design-canvas",
   "version": "0.1.0",
   "description": "Iterate design with the human in a browser board: the agent writes variants, the human marks elements and picks a winner, the agent gets the marks back as JSON.",
   "license": "MIT",
@@ -19,11 +19,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AndresArreguy/pi-design.git"
+    "url": "git+https://github.com/AndresArreguy/pi-design-canvas.git"
   },
-  "homepage": "https://github.com/AndresArreguy/pi-design#readme",
+  "homepage": "https://github.com/AndresArreguy/pi-design-canvas#readme",
   "bugs": {
-    "url": "https://github.com/AndresArreguy/pi-design/issues"
+    "url": "https://github.com/AndresArreguy/pi-design-canvas/issues"
   },
   "engines": {
     "node": ">=22.6.0"

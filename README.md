@@ -10,7 +10,7 @@ agente con las herramientas de siempre; esto se ocupa de que el humano pueda
 señalarlo con el dedo.
 
 ```
-$ pi install npm:@andresarreguy/pi-design
+$ pi install npm:pi-design-canvas
 ```
 
 ## Cómo se usa
