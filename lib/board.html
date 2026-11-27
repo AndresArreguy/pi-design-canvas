@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi-design · {{TITLE}}</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --panel: #0f0f0f;
+    --line: #1f1f1f;
+    --ink: #ededed;
+    --dim: #8a8a8a;
+    --accent: #f5c84c;
+  }
+  * { box-sizing: border-box }
+  html, body { height: 100% }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .mark { font-weight: 700; letter-spacing: -0.02em }
+  .mark b { color: var(--accent); font-weight: 700 }
+  .meta {
+    font: 500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .grow { flex: 1 }
+  button {
+    font: inherit;
+    font-size: 12px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: #141414;
+    color: var(--ink);
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  button:hover { border-color: #333 }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #111;
+    font-weight: 600;
+  }
+  button.primary:disabled {
+    background: #1b1b1b;
+    border-color: #2a2a2a;
+    color: #666;
+    cursor: not-allowed;
+  }
+  button.ghost { background: none; color: var(--dim) }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+    gap: 1px;
+    background: var(--line);
+    min-height: 0;
+  }
+  section.variant {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--panel);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .id {
+    font: 700 11px ui-monospace, monospace;
+    color: var(--accent);
+  }
+  .title {
+    font-size: 12px;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 40vw;
+  }
+  .vote[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #111;
+    font-weight: 600;
+  }
+  main.solo section.variant { display: none }
+  main.solo section.variant[data-active='true'] { display: flex }
+  main.solo section.variant iframe { min-height: 78vh }
+  iframe {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background: #fff;
+    min-height: 60vh;
+  }
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 16px;
+    border-top: 1px solid var(--line);
+    font: 500 11px ui-monospace, monospace;
+    color: var(--dim);
+  }
+  .status b { color: var(--accent) }
+  /* marcas */
+  aside {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(420px, 92vw);
+    background: #0d0d0d;
+    border-left: 1px solid var(--line);
+    transform: translateX(100%);
+    transition: transform 160ms ease;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+  }
+  aside[data-open='true'] { transform: none }
+  aside .head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  aside .list { overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px }
+  .mark-row {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 10px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    align-items: start;
+    background: #101010;
+  }
+  .num {
+    font: 700 11px ui-monospace, monospace;
+    background: var(--accent);
+    color: #111;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  .sent {
+    font: 500 9.5px ui-monospace, monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .sel { font: 10.5px ui-monospace, monospace; color: #6f6f6f; word-break: break-all }
+  .comment { margin-top: 3px; color: #dcdcdc; white-space: pre-wrap }
+  .empty { color: var(--dim); padding: 18px 14px }
+  /* ---- movimiento: todo decorativo, todo apagable ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    aside {
+      transition:
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 240ms ease;
+    }
+    aside[data-open='true'] { box-shadow: -30px 0 80px rgba(0, 0, 0, 0.55) }
+
+    .mark-row { animation: row-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 32ms) }
+    @keyframes row-in {
+      from { opacity: 0; transform: translateY(7px) }
+      to { opacity: 1; transform: none }
+    }
+
+    .num { animation: num-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both }
+    @keyframes num-in {
+      from { opacity: 0; transform: scale(0.5) }
+      to { opacity: 1; transform: none }
+    }
+
+    #marks-count, #marks-count-2 { display: inline-block; transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1) }
+    #marks-count.bump { transform: scale(1.45) }
+
+    .vote, #send { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease }
+    .vote:active, #send:active:not(:disabled) { transform: scale(0.97) }
+    .vote.pop { animation: pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1) }
+    #send.just-sent { animation: pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1) }
+    @keyframes pop {
+      0% { transform: scale(1) }
+      40% { transform: scale(1.045) }
+      100% { transform: scale(1) }
+    }
+
+    section.variant { animation: variant-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both }
+    @keyframes variant-in {
+      from { opacity: 0; transform: scale(0.996) }
+      to { opacity: 1; transform: none }
+    }
+
+    #status { transition: opacity 160ms ease }
+    #status.flash { animation: status-in 300ms cubic-bezier(0.22, 1, 0.36, 1) }
+    @keyframes status-in {
+      from { opacity: 0; transform: translateY(3px) }
+      to { opacity: 1; transform: none }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { aside { transition: none } }
+</style>
+</head>
+<body data-session="{{SESSION}}" data-key="{{KEY}}" data-round="{{ROUND}}">
+  <header>
+    <span class="mark">pi<b>·design</b></span>
+    <span class="meta">{{TITLE}}</span>
+    <span class="meta">ronda {{ROUND}}</span>
+    <span class="grow"></span>
+    <button type="button" class="ghost" id="toggle-marks">Marcas <span id="marks-count">0</span></button>
+    <button type="button" class="primary" id="send" disabled>Enviar al agente</button>
+  </header>
+
+  <main id="board"></main>
+
+  <footer>
+    <span class="status" id="status">Anotá con un click en cualquier elemento. Elegí una variante con “Esta va”.</span>
+  </footer>
+
+  <aside id="marks-panel" data-open="false">
+    <div class="head">
+      <strong>Marcas</strong>
+      <span class="meta" id="marks-count-2">0</span>
+      <span class="grow"></span>
+      <button type="button" class="ghost" id="close-marks">Cerrar</button>
+    </div>
+    <div class="list" id="marks-list"></div>
+  </aside>
+
+<script>
+(() => {
+  const VARIANTS = {{VARIANTS}};
+  const SESSION = document.body.dataset.session;
+  const KEY = document.body.dataset.key;
+  const body = document.body;
+
+  const state = { marks: [], winner: null, picking: true, tempSeq: 0, sent: false, solo: null };
+  const frames = new Map();
+  const board = document.getElementById('board');
+  const sendButton = document.getElementById('send');
+  const statusEl = document.getElementById('status');
+  const listEl = document.getElementById('marks-list');
+  const panel = document.getElementById('marks-panel');
+
+  const SENTIMENT_LABEL = { like: 'me gusta', dislike: 'no me gusta', question: 'duda', note: 'nota' };
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  for (const variant of VARIANTS) {
+    const section = document.createElement('section');
+    section.className = 'variant';
+    section.dataset.variant = variant.id;
+    section.innerHTML =
+      '<div class="bar">' +
+      '<span class="id">' + variant.id + '</span>' +
+      '<span class="title">' + escapeHtml(variant.title) + '</span>' +
+      '<span style="flex:1"></span>' +
+      '<button type="button" class="vote" data-vote="' + variant.id + '" aria-pressed="false">Esta va</button>' +
+      '<button type="button" class="ghost" data-solo="' + variant.id + '">Solo</button>' +
+      '<button type="button" class="ghost" data-mode="' + variant.id + '">Navegar</button>' +
+      '</div>' +
+      '<iframe title="' + escapeHtml(variant.id + ' · ' + variant.title) + '" src="' + variant.src + '"></iframe>';
+    board.append(section);
+    const frame = section.querySelector('iframe');
+    frames.set(frame.contentWindow, { variant: variant.id, frame });
+  }
+
+  function variantOf(source) {
+    for (const [win, info] of frames) if (win === source) return info;
+    return null;
+  }
+
+  function refresh() {
+    const count = state.marks.length;
+    document.getElementById('marks-count').textContent = String(count);
+    document.getElementById('marks-count-2').textContent = String(count);
+    sendButton.disabled = state.sent || (count === 0 && !state.winner);
+    sendButton.textContent = state.sent ? 'Enviado ✓' : 'Enviar al agente';
+
+    listEl.innerHTML = state.marks.length
+      ? state.marks
+          .map(
+            (mark, index) =>
+              '<div class="mark-row" data-mark="' + mark.id + '" style="--i:' + index + '">' +
+              '<span class="num">' + mark.id + '</span>' +
+              '<div><div class="sent">' + mark.variant + ' · ' + (SENTIMENT_LABEL[mark.sentiment] || mark.sentiment) + '</div>' +
+              '<div class="sel">' + escapeHtml(mark.selector) + '</div>' +
+              (mark.comment ? '<div class="comment">' + escapeHtml(mark.comment) + '</div>' : '') +
+              '</div>' +
+              '<button type="button" class="ghost" data-remove="' + mark.id + '" aria-label="Borrar marca ' + mark.id + '">✕</button>' +
+              '</div>',
+          )
+          .join('')
+      : '<div class="empty">Todavía no hay marcas. Un click en cualquier elemento del diseño abre la cajita.</div>';
+
+    for (const button of document.querySelectorAll('[data-vote]')) {
+      button.setAttribute('aria-pressed', String(state.winner === button.dataset.vote));
+    }
+  }
+
+  function setStatus(text) {
+    statusEl.innerHTML = text;
+    statusEl.classList.remove('flash');
+    void statusEl.offsetWidth;
+    statusEl.classList.add('flash');
+  }
+
+  function bumpCounts() {
+    for (const id of ['marks-count', 'marks-count-2']) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      el.classList.remove('bump');
+      void el.offsetWidth;
+      el.classList.add('bump');
+      setTimeout(() => el.classList.remove('bump'), 200);
+    }
+  }
+
+  function popElement(el) {
+    if (!el) return;
+    el.classList.remove('pop', 'just-sent');
+    void el.offsetWidth;
+    el.classList.add(el.id === 'send' ? 'just-sent' : 'pop');
+  }
+
+  function animateVariant(id) {
+    const section = document.querySelector('section.variant[data-variant="' + id + '"]');
+    if (!section || !section.animate) return;
+    section.animate(
+      [
+        { opacity: 0, transform: 'scale(0.996)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    );
+  }
+
+  window.addEventListener('message', (event) => {
+    const data = event.data || {};
+    const info = variantOf(event.source);
+    if (!info) return;
+
+    if (data.type === 'dc:mark' && data.mark) {
+      const id = ++state.tempSeq;
+      const mark = Object.assign({}, data.mark, { id, variant: info.variant });
+      delete mark.tempId;
+      state.marks.push(mark);
+      info.frame.contentWindow.postMessage({ type: 'dc:assigned', tempId: data.mark.tempId, id }, '*');
+      refresh();
+      bumpCounts();
+      setStatus('Marca <b>' + id + '</b> guardada en ' + info.variant + '.');
+      return;
+    }
+
+    if (data.type === 'dc:remove' && data.id) {
+      removeMark(Number(data.id));
+    }
+  });
+
+  function removeMark(id) {
+    const index = state.marks.findIndex((mark) => mark.id === id);
+    if (index < 0) return;
+    const [mark] = state.marks.splice(index, 1);
+    const info = [...frames.values()].find((entry) => entry.variant === mark.variant);
+    if (info) info.frame.contentWindow.postMessage({ type: 'dc:remove', id }, '*');
+    refresh();
+  }
+
+  listEl.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-remove]');
+    if (button) removeMark(Number(button.dataset.remove));
+  });
+
+  board.addEventListener('click', (event) => {
+    const vote = event.target.closest('[data-vote]');
+    if (vote) {
+      const id = vote.dataset.vote;
+      state.winner = state.winner === id ? null : id;
+      refresh();
+      if (state.winner) popElement(vote);
+      setStatus(state.winner ? 'Ganadora: <b>' + state.winner + '</b>.' : 'Sin ganadora elegida.');
+      return;
+    }
+    const solo = event.target.closest('[data-solo]');
+    if (solo) {
+      state.solo = state.solo === solo.dataset.solo ? null : solo.dataset.solo;
+      board.classList.toggle('solo', Boolean(state.solo));
+      for (const section of document.querySelectorAll('section.variant')) {
+        section.dataset.active = String(section.dataset.variant === state.solo);
+      }
+      for (const button of document.querySelectorAll('[data-solo]')) {
+        button.textContent = state.solo === button.dataset.solo ? 'Comparar' : 'Solo';
+      }
+      animateVariant(state.solo || 'A');
+      setStatus(state.solo ? 'Viendo solo <b>' + state.solo + '</b> a ancho completo.' : 'Comparando A y B.');
+      return;
+    }
+    const mode = event.target.closest('[data-mode]');
+    if (mode) {
+      const id = mode.dataset.mode;
+      const info = [...frames.values()].find((entry) => entry.variant === id);
+      if (!info) return;
+      state.picking = !state.picking;
+      mode.textContent = state.picking ? 'Navegar' : 'Anotar';
+      for (const other of document.querySelectorAll('[data-mode]')) {
+        if (other !== mode) other.textContent = 'Navegar';
+      }
+      for (const entry of frames.values()) {
+        entry.frame.contentWindow.postMessage({ type: 'dc:mode', picking: state.picking }, '*');
+      }
+      setStatus(state.picking ? 'Modo anotación: los clicks marcan elementos.' : 'Modo navegación: el diseño responde normal.');
+    }
+  });
+
+  document.getElementById('toggle-marks').addEventListener('click', () => {
+    panel.dataset.open = panel.dataset.open === 'true' ? 'false' : 'true';
+  });
+  document.getElementById('close-marks').addEventListener('click', () => {
+    panel.dataset.open = 'false';
+  });
+
+  sendButton.addEventListener('click', async () => {
+    if (sendButton.disabled) return;
+    sendButton.disabled = true;
+    sendButton.textContent = 'Enviando…';
+    try {
+      const response = await fetch('/api/feedback?k=' + encodeURIComponent(KEY), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ winner: state.winner, marks: state.marks }),
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      state.sent = true;
+      setStatus('Feedback enviado. El agente ya lo tiene.');
+      refresh();
+      popElement(sendButton);
+    } catch (error) {
+      sendButton.disabled = false;
+      sendButton.textContent = 'Reintentar';
+      setStatus('No se pudo enviar: ' + escapeHtml(String(error.message || error)) + '. Probá de nuevo.');
+    }
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
